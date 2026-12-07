@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JB Byers | Systems builder</title>
-<meta name="description" content="JB Byers is a systems builder, engineer, and music fan from Brunswick, Georgia. Home of Miru and Shiru.">
+<meta name="description" content="JB Byers is a systems builder, engineer, and music fan from Georgia. Home of Miru and Shiru.">
 <meta name="theme-color" content="#020812">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23020812'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%232EE6FF' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%232EE6FF' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -279,6 +279,12 @@ h1,h2,h3{margin:0;font-weight:400}
 .rule-box strong{color:var(--ice);font-weight:500}
 
 /* ---------- omake ---------- */
+.carry{position:relative;max-width:40rem;padding:4px 0 4px 28px}
+.carry::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.carry p{font-size:1.2rem;line-height:1.7;text-wrap:pretty}
+.carry p:first-child{color:var(--ice)}
+.carry p+p{color:var(--steel);margin:0}
+.carry i{color:var(--ice)}
 .omake{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .omake-2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:28px}
 .reading{list-style:none;margin:0;padding:0}
@@ -381,7 +387,7 @@ h1,h2,h3{margin:0;font-weight:400}
   <div class="hero-copy">
     <h1 class="name">JB&nbsp;BYERS</h1>
     <p class="jp" lang="ja">損失が出る前に、問題を解く。</p>
-    <p class="bio">Systems builder, engineer, and music fan from Brunswick, Georgia. I look for the structure under a problem.</p>
+    <p class="bio">Systems builder, engineer, and music fan from Georgia. I look for the structure under a problem.</p>
     <p class="credo">I solve problems before they cost money. That's what I do, and that's why I'm here.</p>
     <div class="hero-actions">
       <a class="btn" href="#programs"><span>See the programs</span></a>
@@ -406,7 +412,7 @@ h1,h2,h3{margin:0;font-weight:400}
       </div>
       <div class="frame"><div class="frame-in">
         <dl class="file">
-          <div><dt>Roots</dt><dd>Brunswick, Georgia<span>A coastal city built on ports and rail.</span></dd></div>
+          <div><dt>Roots</dt><dd>Southeast Georgia<span>Ports, rail and pine country.</span></dd></div>
           <div><dt>Education</dt><dd>B.S. in Computer Science, Clayton State<span>I go back for guest lectures and career panels.</span></dd></div>
           <div><dt>Ritual</dt><dd>One full album a day<span>Start to finish. No shuffle.</span></dd></div>
           <div><dt>Creative DNA</dt><dd>90s anime<span>Big emotion, bold type, unforgettable openings.</span></dd></div>
@@ -654,6 +660,14 @@ Analyses left this window: 4</pre>
     </div>
   </section>
 
+  <section class="section wrap" id="carry" aria-labelledby="carry-h">
+    <div class="head"><h2 id="carry-h">What I carry</h2></div>
+    <div class="carry">
+      <p>Losing my father taught me about loss, and about the things you wanted to say but didn't get the chance to. I've also learned that we think we know what we want. It feels like we know. But sometimes it isn't desire that guides us. It's anger, grief, fear and regret.</p>
+      <p>The rest of me, in one breath: <i>Tenchi Muyo!</i> and <i>Naruto</i>, <i>Death Proof</i> and <i>Supernatural</i>, <i>Gods of Jade and Shadow</i>, DOUBLE, Kansas and Thundercat, Christian theology, philosophy and storytelling.</p>
+    </div>
+  </section>
+
   <section class="section wrap" id="omake" aria-labelledby="omake-h">
     <div class="head"><h2 id="omake-h">Omake</h2></div>
     <p class="lede">The bonus file. Things that don't fit on a résumé.</p>
@@ -664,7 +678,7 @@ Analyses left this window: 4</pre>
       </div></div>
       <div class="frame"><div class="frame-in">
         <h3>In the garage</h3>
-        <p>BMW E46 and E90 projects, and a 1990 S10 that's been in the family. I work a car the way I work an incident: chase the cold-start rattle to its root cause, and check the shop's fix instead of taking its word for it.</p>
+        <p>BMW E46 and E90 projects, and a 1990 S10 that's been in the family. I work a car the way I work an incident: chase the cold-start rattle to its root cause, and check the shop's fix instead of taking its word for it. Next up: an R34 Skyline. Coming soon.</p>
       </div></div>
       <div class="frame"><div class="frame-in">
         <h3>On the guitar</h3>
