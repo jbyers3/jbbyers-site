@@ -204,6 +204,10 @@ h1,h2,h3{margin:0;font-weight:400}
 .stack .tools{display:block;color:var(--cyan);font-size:.88rem;line-height:1.45;margin-bottom:10px}
 .stack p{margin:0 0 8px;color:var(--steel);font-size:.96rem}
 .stack a{font-size:.92rem}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 48px}
+.now article{border:1px solid var(--cyan-faint);border-left:2px solid var(--cyan);background:linear-gradient(90deg,rgba(46,230,255,.07),rgba(46,230,255,0) 60%);padding:18px 22px}
+.now h4{margin:0 0 6px;font-weight:600;font-size:1.1rem;color:var(--ice)}
+.now p{margin:0;color:var(--steel)}
 .subhead{font-family:var(--display);font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ice);margin:0 0 12px}
 .jp-line{margin:-28px 0 40px;color:var(--steel)}
 .jp-line span{color:var(--cyan);letter-spacing:.2em;margin-right:10px}
@@ -330,7 +334,7 @@ h1,h2,h3{margin:0;font-weight:400}
   .links.open{display:flex}
   .links a{padding:12px 8px;border-bottom:1px solid var(--cyan-faint)}
   .links a[aria-current="true"]{border-bottom-color:var(--cyan)}
-  .minds,.rules{grid-template-columns:1fr}
+  .minds,.rules,.now{grid-template-columns:1fr}
   .mind+.mind{border-left:0;border-top:1px solid var(--cyan-faint)}
   .mind{padding:26px 0}
   .repo-list li{grid-template-columns:1fr;gap:4px}
@@ -397,7 +401,7 @@ h1,h2,h3{margin:0;font-weight:400}
     <div class="head"><h2 id="intro-h">Greetings, program</h2></div>
     <div class="intro-grid">
       <div class="intro-text">
-        <p>I'm JB. I build systems that show people what's actually wrong, so they can fix it before it costs anything. I've spent almost a decade keeping a top U.S. bank's production systems running.</p>
+        <p>I'm JB. I build systems that show people what's actually wrong, so they can fix it before it costs anything. I've spent almost a decade keeping a top U.S. bank's production systems running. Today I'm the AWS lead for one of its major credit applications, and I'm part of a large app modernization program built around AI coding agents.</p>
         <p>Off the clock I play one full album every day, front to back, and I still think the best ideas come from putting two unrelated things side by side.</p>
       </div>
       <div class="frame"><div class="frame-in">
@@ -433,6 +437,18 @@ h1,h2,h3{margin:0;font-weight:400}
     <div class="head"><h2 id="tech-h">The stack</h2></div>
     <p class="lede">I learned production from the database up. Almost a decade at a top U.S. bank took me from SQL Server Always On and ETL, through encryption and privileged access, to a 24x7 SRE rotation across Splunk, Dynatrace and Rubrik, and into AWS. <strong>Every layer came from a problem I had to solve.</strong></p>
 
+    <h3 class="subhead">Right now</h3>
+    <div class="now">
+      <article>
+        <h4>App modernization, with AI agents</h4>
+        <p>A large modernization program built around Devin, GitLab Duo and GitHub Copilot. Before anything changes, I map each application: where its repos live, its architecture blueprints, the people who own it, and what sits upstream and downstream.</p>
+      </article>
+      <article>
+        <h4>AWS lead for a major credit application</h4>
+        <p>I lead the AWS side of one of the bank's major credit applications and review the app's code in GitLab.</p>
+      </article>
+    </div>
+
     <ol class="stack" aria-label="How the stack was built">
       <li>
         <h3>Databases</h3>
@@ -453,14 +469,14 @@ h1,h2,h3{margin:0;font-weight:400}
       </li>
       <li>
         <h3>Cloud</h3>
-        <span class="tools">AWS Lambda, EventBridge, DynamoDB, API Gateway, IAM</span>
-        <p>Miru runs on it in my own account, deployed and verified, for about ten cents a month.</p>
+        <span class="tools">AWS, GitLab, Lambda, DynamoDB, CloudWatch, CloudShell</span>
+        <p>At work, AWS lead for a major credit application. On my own, Miru runs in my account: Python on Lambda, deployed from CloudShell, for about ten cents a month.</p>
         <a href="https://github.com/jbyers3/miru">Miru on GitHub</a>
       </li>
       <li>
         <h3>AI with guardrails</h3>
-        <span class="tools">LLM reasoning, evidence, redaction, rationing</span>
-        <p>Now I build the tools I wished I'd had at 3 a.m. AI should make engineers sharper, not replace their judgment.</p>
+        <span class="tools">Devin, GitLab Duo, GitHub Copilot, Python</span>
+        <p>At work, modernizing apps with AI coding agents. On my own, building the tools I wished I'd had at 3 a.m. AI should make engineers sharper, not replace their judgment.</p>
         <a href="https://github.com/jbyers3/shiru">Shiru on GitHub</a>
       </li>
     </ol>
@@ -510,8 +526,15 @@ h1,h2,h3{margin:0;font-weight:400}
       <ul class="chips">
         <li>SQL Server Always On</li>
         <li>SSIS / ETL</li>
+        <li>Python</li>
         <li>PowerShell</li>
         <li>AWS</li>
+        <li>CloudWatch</li>
+        <li>CloudShell</li>
+        <li>GitLab</li>
+        <li>GitLab Duo</li>
+        <li>GitHub Copilot</li>
+        <li>Devin</li>
         <li>Splunk</li>
         <li>Dynatrace</li>
         <li>CyberArk</li>
@@ -552,7 +575,7 @@ h1,h2,h3{margin:0;font-weight:400}
         </table>
         <p class="caption">Demo readings from Miru's live AWS deployment.</p>
         <ul class="facts">
-          <li>Collectors run on AWS Lambda every five minutes, on an EventBridge schedule.</li>
+          <li>Python collectors run on AWS Lambda every five minutes, on an EventBridge schedule.</li>
           <li>DynamoDB keeps the latest reading for each signal.</li>
           <li>The API answers only AWS-signed requests. Anything else gets HTTP 403.</li>
           <li>One failing collector never stops the others.</li>
@@ -562,7 +585,7 @@ h1,h2,h3{margin:0;font-weight:400}
 
       <article class="frame"><div class="frame-in">
         <div class="prog-head"><h3>Shiru</h3><a href="https://github.com/jbyers3/shiru">github.com/jbyers3/shiru</a></div>
-        <p class="prog-sum">Evidence-first incident reasoning for on-call engineers. It reads Miru with your own AWS identity, never writes back, and leaves the decision to you.</p>
+        <p class="prog-sum">Evidence-first incident reasoning for on-call engineers, as a Python CLI that runs right in CloudShell. It reads Miru with your own AWS identity, never writes back, and leaves the decision to you.</p>
 <pre class="term" aria-label="Shiru analyzing live signals from Miru"><span class="p">$</span> <span class="h">shiru analyze --from-miru --app demo-commerce</span>
 
 <span class="h">Incident MIRU-demo-commerce-20261207-1801  via mock</span>
