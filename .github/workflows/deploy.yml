@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 10
     env:
       STACK: jbbyers-site
-      SITE_REGION: us-east-1
+      SITE_REGION: ${{ vars.SITE_REGION || 'us-east-1' }}
     steps:
       - name: Check that AWS is connected
         id: setup
@@ -44,7 +44,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: us-east-1
+          aws-region: ${{ vars.SITE_REGION || 'us-east-1' }}
           mask-aws-account-id: true
 
       - name: Publish

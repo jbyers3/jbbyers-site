@@ -40,7 +40,7 @@ git clone https://github.com/jbyers3/jbbyers-site.git ~/jbbyers-site
 bash ~/jbbyers-site/scripts/deploy.sh
 ```
 
-1. The first run builds everything, uploads the site and prints a CloudFront test link. It also prints two certificate records.
+1. The first run builds everything, uploads the site and prints a CloudFront test link. It also prints two certificate records. To put the stack in a region other than us-east-1, run it as `SITE_REGION=us-east-2 bash ~/jbbyers-site/scripts/deploy.sh`, and add a repository variable `SITE_REGION` with the same value. The certificate always stays in us-east-1, because that's where CloudFront requires it.
 2. Add those records in Cloudflare DNS as **CNAME, DNS only**, and leave them there permanently, because AWS uses them to renew the certificate.
 3. Once the certificate is issued (usually within 5 to 30 minutes), run the script again. It attaches the domain and prints the final DNS change.
 4. Make the DNS change in Cloudflare, and remove the old Worker route.

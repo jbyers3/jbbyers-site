@@ -3,12 +3,14 @@
 # Safe to run again: each run picks up where the last one left off.
 #
 #   bash ~/jbbyers-site/scripts/deploy.sh
+#   SITE_REGION=us-east-2 bash ~/jbbyers-site/scripts/deploy.sh   # stack in another region
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-jbbyers.com}"
 REPO="${GITHUB_REPO:-jbyers3/jbbyers-site}"
 STACK="${STACK:-jbbyers-site}"
-REGION=us-east-1   # CloudFront only takes certificates from us-east-1, so the site lives there
+REGION="${SITE_REGION:-us-east-1}"   # where the stack and bucket live
+CERT_REGION=us-east-1                # CloudFront only takes certificates from us-east-1
 export STACK SITE_REGION="$REGION"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -20,11 +22,11 @@ out() {
 
 # ---------- 1. HTTPS certificate ----------
 say "Certificate for $DOMAIN and www.$DOMAIN"
-CERT=$(aws acm list-certificates --region "$REGION" \
+CERT=$(aws acm list-certificates --region "$CERT_REGION" \
   --certificate-statuses PENDING_VALIDATION ISSUED \
   --query "CertificateSummaryList[?DomainName=='$DOMAIN'].CertificateArn | [0]" --output text)
 if [ -z "$CERT" ] || [ "$CERT" = "None" ]; then
-  CERT=$(aws acm request-certificate --region "$REGION" \
+  CERT=$(aws acm request-certificate --region "$CERT_REGION" \
     --domain-name "$DOMAIN" --subject-alternative-names "www.$DOMAIN" \
     --validation-method DNS --idempotency-token jbbyerssite \
     --query CertificateArn --output text)
@@ -33,13 +35,13 @@ fi
 
 RECORDS=""
 for _ in $(seq 1 20); do
-  RECORDS=$(aws acm describe-certificate --certificate-arn "$CERT" --region "$REGION" \
+  RECORDS=$(aws acm describe-certificate --certificate-arn "$CERT" --region "$CERT_REGION" \
     --query "Certificate.DomainValidationOptions[?ResourceRecord].ResourceRecord.[Name,Value]" \
     --output text | sort -u)
   [ -n "$RECORDS" ] && break
   sleep 3
 done
-STATUS=$(aws acm describe-certificate --certificate-arn "$CERT" --region "$REGION" \
+STATUS=$(aws acm describe-certificate --certificate-arn "$CERT" --region "$CERT_REGION" \
   --query Certificate.Status --output text)
 echo "Status: $STATUS"
 CERT_PARAM=none
@@ -117,3 +119,8 @@ echo
 echo "GitHub deploys: in the jbbyers-site repo, Settings > Secrets and variables > Actions,"
 echo "add a repository secret named AWS_DEPLOY_ROLE_ARN with this value:"
 echo "  $ROLE"
+if [ "$REGION" != "us-east-1" ]; then
+  echo
+  echo "Because the stack is in $REGION, also add a repository variable (Variables tab, same page)"
+  echo "named SITE_REGION with the value: $REGION"
+fi
