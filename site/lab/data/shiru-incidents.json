@@ -1,0 +1,264 @@
+{
+ "generated_by": "Shiru offline model (mock provider)",
+ "incidents": [
+  {
+   "id": "LAB-101",
+   "app": "demo-commerce",
+   "title": "Checkout slows to a crawl at lunch",
+   "severity": "high",
+   "description": "Customers report checkout taking 20+ seconds. No errors, just slow.",
+   "recent_changes": [],
+   "maintenance_windows": [],
+   "signals": [
+    {
+     "text": "[SQL Server] query-hash-demo-02 long_running_query = 95 s (critical)",
+     "status": "critical",
+     "cited": true
+    },
+    {
+     "text": "[SQL Server] query-hash-demo-01 expensive_query_cpu = 3100 ms (warning)",
+     "status": "warning",
+     "cited": true
+    },
+    {
+     "text": "[CloudWatch] demo-instance cpu_utilization = 71 % (warning)",
+     "status": "warning",
+     "cited": true
+    },
+    {
+     "text": "[CloudWatch] demo-volume read_latency = 24 ms (warning)",
+     "status": "warning",
+     "cited": true
+    },
+    {
+     "text": "[Dynatrace] demo-api response_p95 = 820 ms (warning)",
+     "status": "warning",
+     "cited": false
+    },
+    {
+     "text": "[Dynatrace] demo-api error_rate = 0.4 % (healthy)",
+     "status": "healthy",
+     "cited": false
+    },
+    {
+     "text": "[TLS] demo-api certificate_days_remaining = 18 days (warning)",
+     "status": "warning",
+     "cited": true
+    },
+    {
+     "text": "[CyberArk] demo-service-account rotation_age = 42 days (warning)",
+     "status": "warning",
+     "cited": true
+    }
+   ],
+   "classification": "incident",
+   "hypotheses": [
+    {
+     "rank": 1,
+     "cause": "An expensive or long-running query is consuming database resources",
+     "evidence": [
+      "[SQL Server] query-hash-demo-02 long_running_query = 95 s (critical)",
+      "[SQL Server] query-hash-demo-01 expensive_query_cpu = 3100 ms (warning)"
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Find the query by its hash and pull its current plan",
+      "Check whether it is blocking other sessions or starving CPU"
+     ]
+    },
+    {
+     "rank": 2,
+     "cause": "CPU saturation from an expensive query or a plan regression",
+     "evidence": [
+      "[SQL Server] query-hash-demo-01 expensive_query_cpu = 3100 ms (warning)",
+      "[CloudWatch] demo-instance cpu_utilization = 71 % (warning)"
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Pull the top queries by CPU for the window",
+      "Compare current plans against the last known good plan"
+     ]
+    },
+    {
+     "rank": 3,
+     "cause": "Storage latency slowing reads and writes",
+     "evidence": [
+      "[CloudWatch] demo-volume read_latency = 24 ms (warning)"
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Check read/write latency per volume for the window",
+      "Confirm whether backups or snapshots were running"
+     ]
+    }
+   ],
+   "at_risk": [
+    "[TLS] demo-api certificate_days_remaining = 18 days (warning)",
+    "[CyberArk] demo-service-account rotation_age = 42 days (warning)"
+   ],
+   "model": "mock"
+  },
+  {
+   "id": "LAB-102",
+   "app": "demo-orders",
+   "title": "Nightly orders load ran into business hours",
+   "severity": "high",
+   "description": "The overnight orders load was still running at 8:40 a.m. Order lookups are timing out.",
+   "recent_changes": [
+    "orders_nightly_load schedule change: moved from 1:00 a.m. to 3:00 a.m. on Dec 5"
+   ],
+   "maintenance_windows": [],
+   "signals": [
+    {
+     "text": "[SQL Server] demo_orders blocked_sessions = 14 (critical)",
+     "status": "critical",
+     "cited": true
+    },
+    {
+     "text": "[SQL Server] spid-demo-88 head_blocker_wait = 420 s (critical)",
+     "status": "critical",
+     "cited": true
+    },
+    {
+     "text": "[SSIS] orders_nightly_load etl_job_duration = 312 min (warning)",
+     "status": "warning",
+     "cited": true
+    },
+    {
+     "text": "[SQL Server] demo-sql-01 page_life_expectancy = 140 s (warning)",
+     "status": "warning",
+     "cited": true
+    },
+    {
+     "text": "[CloudWatch] demo-sql-01 cpu_utilization = 44 % (healthy)",
+     "status": "healthy",
+     "cited": false
+    }
+   ],
+   "classification": "incident",
+   "hypotheses": [
+    {
+     "rank": 1,
+     "cause": "Lock contention from a long-running or uncommitted transaction",
+     "evidence": [
+      "[SQL Server] demo_orders blocked_sessions = 14 (critical)",
+      "[SQL Server] spid-demo-88 head_blocker_wait = 420 s (critical)"
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Find the head blocker and the statement it is running",
+      "Check whether the blocking session belongs to a batch job or a user"
+     ]
+    },
+    {
+     "rank": 2,
+     "cause": "Memory pressure evicting the buffer pool",
+     "evidence": [
+      "[SQL Server] demo-sql-01 page_life_expectancy = 140 s (warning)"
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Check page life expectancy trend and memory grants pending",
+      "Look for a large scan or new workload competing for memory"
+     ]
+    },
+    {
+     "rank": 3,
+     "cause": "A batch or ETL job overlapping peak traffic",
+     "evidence": [
+      "[SSIS] orders_nightly_load etl_job_duration = 312 min (warning)"
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "List jobs running during the window and their durations",
+      "Compare against the job's normal schedule and runtime"
+     ]
+    },
+    {
+     "rank": 4,
+     "cause": "A recent change introduced a regression",
+     "evidence": [
+      "orders_nightly_load schedule change: moved from 1:00 a.m. to 3:00 a.m. on Dec 5"
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Diff behavior before and after the change time",
+      "Ask the change owner whether a rollback is safe"
+     ]
+    }
+   ],
+   "at_risk": [],
+   "model": "mock"
+  },
+  {
+   "id": "LAB-103",
+   "app": "demo-payments",
+   "title": "Payment errors spike after an afternoon release",
+   "severity": "critical",
+   "description": "Card payments started failing around 2:45 p.m. The database looks quiet.",
+   "recent_changes": [
+    "payments-api release 4.12.0 deployed at 2:40 p.m."
+   ],
+   "maintenance_windows": [
+    "CDN provider maintenance, 2:00 to 4:00 p.m."
+   ],
+   "signals": [
+    {
+     "text": "[Dynatrace] payments-api error_rate = 6.2 % (critical)",
+     "status": "critical",
+     "cited": false
+    },
+    {
+     "text": "[Dynatrace] payments-api response_p95 = 1900 ms (critical)",
+     "status": "critical",
+     "cited": false
+    },
+    {
+     "text": "[SQL Server] demo_payments blocked_sessions = 0 (healthy)",
+     "status": "healthy",
+     "cited": false
+    },
+    {
+     "text": "[CloudWatch] payments-node-2 cpu_utilization = 38 % (healthy)",
+     "status": "healthy",
+     "cited": false
+    },
+    {
+     "text": "[TLS] payments-gateway certificate_days_remaining = 6 days (critical)",
+     "status": "critical",
+     "cited": true
+    }
+   ],
+   "classification": "incident",
+   "hypotheses": [
+    {
+     "rank": 1,
+     "cause": "Expected impact from scheduled maintenance",
+     "evidence": [
+      "CDN provider maintenance, 2:00 to 4:00 p.m."
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Confirm the maintenance owner and expected end time"
+     ]
+    },
+    {
+     "rank": 2,
+     "cause": "A recent change introduced a regression",
+     "evidence": [
+      "payments-api release 4.12.0 deployed at 2:40 p.m."
+     ],
+     "likelihood": "medium",
+     "next_steps": [
+      "Diff behavior before and after the change time",
+      "Ask the change owner whether a rollback is safe"
+     ]
+    }
+   ],
+   "at_risk": [
+    "[TLS] payments-gateway certificate_days_remaining = 6 days (critical)"
+   ],
+   "model": "mock"
+  }
+ ]
+}

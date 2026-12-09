@@ -15,9 +15,10 @@ out() {
 BUCKET="${BUCKET:-$(out BucketName)}"
 DIST_ID="${DIST_ID:-$(out DistributionId)}"
 
-# Everything except HTML: browsers may keep it for a day.
+# Everything except HTML: browsers may keep it for a day. lab/data/miru.json is
+# written by Miru after each run, so a publish must never delete it.
 aws s3 sync "$ROOT/site/" "s3://$BUCKET/" --region "$REGION" --delete --only-show-errors \
-  --exclude "*.html" \
+  --exclude "*.html" --exclude "lab/data/miru.json" \
   --cache-control "public, max-age=86400"
 
 # HTML: browsers re-check every visit; the edge keeps it until the next deploy.

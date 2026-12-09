@@ -62,6 +62,21 @@ To change the infrastructure, edit `infra/template.yaml`, then run this in Cloud
 cd ~/jbbyers-site && git pull && bash scripts/deploy.sh
 ```
 
+## The lab (`/lab`)
+
+A live demo of [Miru](https://github.com/jbyers3/miru) and [Shiru](https://github.com/jbyers3/shiru):
+
+- **Miru, live.** Miru's collector writes a sanitized snapshot of its synthetic demo readings to `lab/data/miru.json` in this site's bucket after every run (every 5 minutes). The page reads it. If it's missing, the page falls back to `lab/data/sample.json`. `publish.sh` never deletes the snapshot.
+- **Work an incident.** `lab/data/shiru-incidents.json` holds Shiru's offline-model analyses of three synthetic incidents. Rebuild it with `PYTHONPATH=path/to/shiru python3 tools/build_lab_incidents.py`. The page never calls an AI service.
+
+To connect Miru, deploy it with the site bucket as its snapshot target (from CloudShell):
+
+```bash
+SITE_BUCKET=$(aws cloudformation describe-stacks --stack-name jbbyers-site --region us-east-2 \
+  --query "Stacks[0].Outputs[?OutputKey=='BucketName'].OutputValue" --output text)
+SNAPSHOT_BUCKET=$SITE_BUCKET bash ~/miru/scripts/deploy-cloudshell.sh
+```
+
 ## Cost
 
 At personal-site traffic, CloudFront stays inside its always-free monthly allowance, and S3 storage costs pennies. If your account qualifies, you can also attach CloudFront's Free flat-rate plan in the CloudFront console.

@@ -1,0 +1,145 @@
+{
+ "generated_at": "2026-12-09T04:40:38+00:00",
+ "mode": "demo",
+ "signals": [
+  {
+   "source": "CipherTrust",
+   "application": "demo-commerce",
+   "resource": "demo-db",
+   "metric": "encryption_status",
+   "value": "protected",
+   "unit": "",
+   "status": "healthy",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "CloudWatch",
+   "application": "demo-commerce",
+   "resource": "demo-instance",
+   "metric": "cpu_utilization",
+   "value": 71,
+   "unit": "%",
+   "status": "warning",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "CloudWatch",
+   "application": "demo-commerce",
+   "resource": "demo-volume",
+   "metric": "read_latency",
+   "value": 24,
+   "unit": "ms",
+   "status": "warning",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "CyberArk",
+   "application": "demo-commerce",
+   "resource": "demo-service-account",
+   "metric": "rotation_age",
+   "value": 42,
+   "unit": "days",
+   "status": "warning",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "Dynatrace",
+   "application": "demo-commerce",
+   "resource": "demo-api",
+   "metric": "error_rate",
+   "value": 0.4,
+   "unit": "%",
+   "status": "healthy",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "Dynatrace",
+   "application": "demo-commerce",
+   "resource": "demo-api",
+   "metric": "response_p95",
+   "value": 820,
+   "unit": "ms",
+   "status": "warning",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "Norton/Symantec",
+   "application": "demo-commerce",
+   "resource": "demo-host",
+   "metric": "definitions_age",
+   "value": 1,
+   "unit": "days",
+   "status": "healthy",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "Norton/Symantec",
+   "application": "demo-commerce",
+   "resource": "demo-host",
+   "metric": "endpoint_protection",
+   "value": "active",
+   "unit": "",
+   "status": "healthy",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "SQL Server",
+   "application": "demo-commerce",
+   "resource": "demo_catalog",
+   "metric": "database_state",
+   "value": "ONLINE",
+   "unit": "",
+   "status": "healthy",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "SQL Server",
+   "application": "demo-commerce",
+   "resource": "demo_orders",
+   "metric": "database_state",
+   "value": "ONLINE",
+   "unit": "",
+   "status": "healthy",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "SQL Server",
+   "application": "demo-commerce",
+   "resource": "query-hash-demo-01",
+   "metric": "expensive_query_cpu",
+   "value": 3100,
+   "unit": "ms",
+   "status": "warning",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "SQL Server",
+   "application": "demo-commerce",
+   "resource": "query-hash-demo-02",
+   "metric": "long_running_query",
+   "value": 95,
+   "unit": "s",
+   "status": "critical",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  },
+  {
+   "source": "TLS",
+   "application": "demo-commerce",
+   "resource": "demo-api",
+   "metric": "certificate_days_remaining",
+   "value": 18,
+   "unit": "days",
+   "status": "warning",
+   "observed_at": "2026-12-09T04:40:38.063563+00:00"
+  }
+ ],
+ "collectors": [
+  {
+   "source": "DemoCollector",
+   "state": "ok",
+   "count": 13,
+   "checked_at": "2026-12-09T04:40:38.063563+00:00"
+  }
+ ],
+ "sample": true
+}
