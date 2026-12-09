@@ -21,6 +21,14 @@ Parameters:
   GitHubBranch:
     Type: String
     Default: main
+  GitHubOwnerId:
+    Type: String
+    Default: "11036508"
+    Description: Numeric ID of the repo owner (GitHub puts it in newer login tokens).
+  GitHubRepoId:
+    Type: String
+    Default: "1487626390"
+    Description: Numeric ID of the repo (GitHub puts it in newer login tokens).
   CreateOidcProvider:
     Type: String
     AllowedValues: ["true", "false"]
@@ -267,7 +275,15 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubRepo}:ref:refs/heads/${GitHubBranch}"
+                # GitHub names the repo one of two ways in its login token: by name
+                # (older repos) or by name plus permanent IDs (repos created after
+                # July 15, 2026). Accept both, for this repo and branch only.
+                token.actions.githubusercontent.com:sub:
+                  - !Sub "repo:${GitHubRepo}:ref:refs/heads/${GitHubBranch}"
+                  - !Sub
+                    - "repo:${Owner}@${GitHubOwnerId}/${Name}@${GitHubRepoId}:ref:refs/heads/${GitHubBranch}"
+                    - Owner: !Select [0, !Split ["/", !Ref GitHubRepo]]
+                      Name: !Select [1, !Split ["/", !Ref GitHubRepo]]
       Policies:
         - PolicyName: publish-site
           PolicyDocument:

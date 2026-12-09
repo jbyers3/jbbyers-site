@@ -69,20 +69,30 @@ else
   fi
 fi
 
-# ---------- 3. Infrastructure ----------
+# ---------- 3. GitHub repo IDs (newer GitHub login tokens include them) ----------
+OWNER_ID=""; REPO_ID=""
+read -r OWNER_ID REPO_ID < <(curl -fsS "https://api.github.com/repos/$REPO" \
+  | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["owner"]["id"], d["id"])') || true
+if [ -z "$REPO_ID" ]; then
+  echo "Couldn't look up $REPO on GitHub. Check that it exists and is public." >&2
+  exit 1
+fi
+
+# ---------- 4. Infrastructure ----------
 say "Deploying stack $STACK in $REGION (first run takes about 5 minutes)"
 aws cloudformation deploy --region "$REGION" --stack-name "$STACK" \
   --template-file "$ROOT/infra/template.yaml" \
   --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
   --parameter-overrides \
     DomainName="$DOMAIN" CertificateArn="$CERT_PARAM" \
-    GitHubRepo="$REPO" CreateOidcProvider="$CREATE_OIDC"
+    GitHubRepo="$REPO" GitHubOwnerId="$OWNER_ID" GitHubRepoId="$REPO_ID" \
+    CreateOidcProvider="$CREATE_OIDC"
 
-# ---------- 4. Content ----------
+# ---------- 5. Content ----------
 say "Uploading the site"
 bash "$ROOT/scripts/publish.sh"
 
-# ---------- 5. What's next ----------
+# ---------- 6. What's next ----------
 DIST=$(out DistributionDomain)
 ROLE=$(out DeployRoleArn)
 
