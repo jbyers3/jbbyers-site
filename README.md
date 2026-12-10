@@ -64,10 +64,11 @@ cd ~/jbbyers-site && git pull && bash scripts/deploy.sh
 
 ## The lab (`/lab`)
 
-A live demo of [Miru](https://github.com/jbyers3/miru) and [Shiru](https://github.com/jbyers3/shiru):
+A live demo of [Miru](https://github.com/jbyers3/miru), [Shiru](https://github.com/jbyers3/shiru) and [Hakaru](https://github.com/jbyers3/hakaru):
 
 - **Miru, live.** Miru's collector writes a sanitized snapshot of its synthetic demo readings to `lab/data/miru.json` in this site's bucket after every run (every 5 minutes). The page reads it. If it's missing, the page falls back to `lab/data/sample.json`. `publish.sh` never deletes the snapshot.
 - **Work an incident.** `lab/data/shiru-incidents.json` holds Shiru's offline-model analyses of three synthetic incidents. Rebuild it with `PYTHONPATH=path/to/shiru python3 tools/build_lab_incidents.py`. The page never calls an AI service.
+- **Weigh it.** `lab/data/hakaru-weighings.json` holds Hakaru's offline investigators weighing Shiru's analyses of the same three incidents. Rebuild it with `PYTHONPATH=path/to/shiru:path/to/hakaru:tools python3 tools/build_lab_weighings.py`.
 
 To connect Miru, deploy it with the site bucket as its snapshot target (from CloudShell):
 

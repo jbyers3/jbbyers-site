@@ -1,4 +1,4 @@
-// The lab: Miru's live snapshot and the Shiru incident walkthrough.
+// The lab: Miru's live snapshot, the Shiru incident walkthrough, and Hakaru's weighings.
 // All text from data files goes in with textContent, never as HTML.
 (function () {
   'use strict';
@@ -211,4 +211,133 @@
   }).catch(function () {
     box.textContent = 'The walkthrough couldn’t load. Try refreshing the page.';
   });
+  /* ---------------- Hakaru ---------------- */
+  var hpicker = document.getElementById('hpicker'), wbox = document.getElementById('weigh');
+  var weighings = [], wcurrent = null;
+  var VERDICT = { supported: 'Supported', contested: 'Contested', insufficient: 'None of the above' };
+  var RULING = {
+    overruled: 'overruled: the defense held',
+    sustained: 'sustained: the challenge held',
+    narrowed: 'narrowed: claim revised',
+    void: 'void: no evidence cited'
+  };
+
+  function cites(ids) {
+    return ids && ids.length ? el('span', { class: 'cites', 'aria-label': 'cites ' + ids.join(', ') },
+      ids.map(function (i) { return el('span', { text: i }); })) : null;
+  }
+
+  function renderHPicker() {
+    clear(hpicker);
+    weighings.forEach(function (item) {
+      var v = item.weighing.verdict.status;
+      var b = el('button', { type: 'button', class: 'pick', 'aria-pressed': String(wcurrent === item) },
+        [el('small', { text: item.id + ', ' + (VERDICT[v] || v).toLowerCase() }), el('span', { text: item.title })]);
+      b.addEventListener('click', function () {
+        wcurrent = item; renderHPicker(); renderWeighing();
+        wbox.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      });
+      hpicker.appendChild(b);
+    });
+  }
+
+  function renderWeighing() {
+    var w = wcurrent.weighing, v = w.verdict;
+    clear(wbox);
+    var left = el('div'), right = el('div');
+    var used = {};
+    v.positions.forEach(function (p) {
+      if (v.leading.indexOf(p.label) > -1) p.support.forEach(function (i) { used[i] = true; });
+    });
+
+    left.appendChild(el('h3', { text: wcurrent.title }));
+    left.appendChild(el('p', { class: 'meta', text: w.agents.length + ' investigators (' +
+      w.agents.map(function (a) { return a.name; }).join(', ') + '), ' + w.calls + ' model calls.' }));
+    left.appendChild(el('p', { class: 'label', text: 'The evidence record' }));
+    left.appendChild(el('ul', { class: 'ev' }, w.case.evidence.map(function (e) {
+      var cls = (e.status === 'healthy' ? 'calm ' : '') + (used[e.id] ? 'used' : '');
+      return el('li', { class: cls.trim() }, [
+        el('span', { class: 'eid', text: e.id }),
+        el('span', { text: '[' + e.source + '] ' + e.text + (e.status ? ' (' + e.status + ')' : '') }),
+        used[e.id] ? el('span', { class: 'why', text: 'Behind the verdict' }) : null
+      ]);
+    })));
+    if (w.case.candidates && w.case.candidates.length) {
+      left.appendChild(el('p', { class: 'label', text: 'Where the investigators started (Shiru’s explanations)' }));
+      left.appendChild(el('ul', { class: 'ctx' }, w.case.candidates.map(function (c) { return el('li', { text: c }); })));
+    }
+
+    right.appendChild(el('div', { class: 'verdict v-' + v.status }, [
+      el('b', { text: VERDICT[v.status] || v.status }), el('p', { text: v.summary })
+    ]));
+
+    right.appendChild(el('p', { class: 'label', text: 'Round 1: investigate, without seeing each other' }));
+    right.appendChild(el('ol', { class: 'rounds' }, w.claims.map(function (c) {
+      var out = c.status !== 'standing';
+      return el('li', { class: out ? 'out' : '' }, [
+        el('div', { class: 'who' }, [el('b', { text: c.id }), document.createTextNode(c.agent),
+          out ? el('span', { text: c.status }) : null]),
+        el('div', { class: 'pos', text: c.position }),
+        el('p', { class: 'arg', text: c.argument }),
+        cites(c.support)
+      ]);
+    })));
+
+    var defense = {};
+    w.defenses.forEach(function (d) { defense[d.challenge] = d; });
+    right.appendChild(el('p', { class: 'label', text: 'Round 2: cross-examine' }));
+    right.appendChild(w.challenges.length ? el('ol', { class: 'rounds' }, w.challenges.map(function (x) {
+      return el('li', null, [
+        el('div', { class: 'who' }, [el('b', { text: x.id }), document.createTextNode(x.by + ' → ' + x.target + ', ' + x.kind)]),
+        el('p', { class: 'arg', text: x.argument }),
+        cites(x.cites)
+      ]);
+    })) : el('p', { class: 'rounds empty', text: 'No challenges. Every claim held up, or the investigators agreed.' }));
+
+    if (w.challenges.length) {
+      right.appendChild(el('p', { class: 'label', text: 'Round 3: defend' }));
+      right.appendChild(el('ol', { class: 'rounds' }, w.challenges.map(function (x) {
+        var d = defense[x.id];
+        return el('li', null, [
+          el('div', { class: 'who' }, [el('b', { text: x.id }),
+            document.createTextNode(d ? d.by + ' ' + (d.stance === 'concede' ? 'concedes' : d.stance === 'revise' ? 'revises' : 'rebuts') : 'unanswered'),
+            el('span', { class: 'ruling r-' + x.ruling, text: RULING[x.ruling] || x.ruling })]),
+          d ? el('p', { class: 'arg', text: d.argument }) : null,
+          d ? cites(d.cites) : null
+        ]);
+      })));
+    }
+
+    right.appendChild(el('p', { class: 'label', text: 'The weighing: arithmetic, not a model' }));
+    var top = Math.max.apply(null, v.positions.map(function (p) { return p.score; }).concat([1]));
+    right.appendChild(v.positions.length ? el('ol', { class: 'scores' }, v.positions.map(function (p) {
+      var bar = el('div', { class: 'bar', 'aria-hidden': 'true' }, [el('i')]);
+      bar.firstChild.style.width = Math.round(100 * p.score / top) + '%';
+      return el('li', null, [
+        el('div', { class: 'row' }, [el('span', { text: p.label }), el('b', { text: Number(p.score).toFixed(1) })]),
+        bar,
+        el('small', { text: p.support.length + ' evidence item(s), ' + p.agents.length + ' investigator(s), ' +
+          p.sustained + ' sustained, ' + p.narrowed + ' narrowed' })
+      ]);
+    })) : el('p', { class: 'rounds empty', text: 'Nothing is still standing.' }));
+    if (v.ruled_out.length) {
+      right.appendChild(el('p', { class: 'label', text: 'Ruled out' }));
+      right.appendChild(el('ul', { class: 'outs' }, v.ruled_out.map(function (r) {
+        return el('li', { text: r.position + ': ' + r.reason + (r.evidence.length ? ' (' + r.evidence.join(', ') + ')' : '') });
+      })));
+    }
+    wbox.appendChild(el('div', { class: 'case' }, [left, right]));
+  }
+
+  function loadHakaru() {
+    return inline ? Promise.resolve(inline.hakaru) : getJSON('/lab/data/hakaru-weighings.json');
+  }
+  if (hpicker && wbox) {
+    loadHakaru().then(function (d) {
+      weighings = (d && d.weighings) || [];
+      renderHPicker();
+    }).catch(function () {
+      wbox.textContent = 'The weighings couldn’t load. Try refreshing the page.';
+    });
+  }
 })();
