@@ -1,0 +1,824 @@
+{
+ "generated_by": "Hakaru offline investigators (mock provider) on Shiru's offline analyses",
+ "weighings": [
+  {
+   "id": "LAB-101",
+   "title": "Checkout slows to a crawl at lunch",
+   "severity": "high",
+   "weighing": {
+    "id": "W-LAB-101",
+    "case": {
+     "id": "LAB-101",
+     "question": "What is causing this incident on demo-commerce: Checkout slows to a crawl at lunch?",
+     "evidence": [
+      {
+       "id": "E1",
+       "source": "report",
+       "text": "Customers report checkout taking 20+ seconds. No errors, just slow.",
+       "status": null,
+       "kind": "note"
+      },
+      {
+       "id": "E2",
+       "source": "SQL Server",
+       "text": "query-hash-demo-02 long_running_query = 95 s",
+       "status": "critical",
+       "kind": "signal"
+      },
+      {
+       "id": "E3",
+       "source": "SQL Server",
+       "text": "query-hash-demo-01 expensive_query_cpu = 3100 ms",
+       "status": "warning",
+       "kind": "signal"
+      },
+      {
+       "id": "E4",
+       "source": "CloudWatch",
+       "text": "demo-instance cpu_utilization = 71 %",
+       "status": "warning",
+       "kind": "signal"
+      },
+      {
+       "id": "E5",
+       "source": "CloudWatch",
+       "text": "demo-volume read_latency = 24 ms",
+       "status": "warning",
+       "kind": "signal"
+      },
+      {
+       "id": "E6",
+       "source": "Dynatrace",
+       "text": "demo-api response_p95 = 820 ms",
+       "status": "warning",
+       "kind": "signal"
+      },
+      {
+       "id": "E7",
+       "source": "Dynatrace",
+       "text": "demo-api error_rate = 0.4 %",
+       "status": "healthy",
+       "kind": "signal"
+      },
+      {
+       "id": "E8",
+       "source": "TLS",
+       "text": "demo-api certificate_days_remaining = 18 days",
+       "status": "warning",
+       "kind": "signal"
+      },
+      {
+       "id": "E9",
+       "source": "CyberArk",
+       "text": "demo-service-account rotation_age = 42 days",
+       "status": "warning",
+       "kind": "signal"
+      }
+     ],
+     "candidates": [
+      "An expensive or long-running query is consuming database resources",
+      "CPU saturation from an expensive query or a plan regression",
+      "Storage latency slowing reads and writes"
+     ],
+     "title": "Checkout slows to a crawl at lunch",
+     "meta": {
+      "app": "demo-commerce",
+      "severity": "high",
+      "from": "shiru"
+     }
+    },
+    "agents": [
+     {
+      "name": "timeline",
+      "instruction": "Start from what changed: releases, configuration, schedules and maintenance. Line each one up against when the problem began."
+     },
+     {
+      "name": "data",
+      "instruction": "Start from the data tier and the hosts: waits, locks, queries, CPU, memory and storage. Follow the measurements, not the story."
+     },
+     {
+      "name": "skeptic",
+      "instruction": "Assume the obvious answer is wrong. Look for the explanation the others will miss, and for healthy readings that rule causes out."
+     }
+    ],
+    "provider": "mock",
+    "claims": [
+     {
+      "id": "C1",
+      "agent": "timeline",
+      "position": "An expensive or long-running query is consuming database resources",
+      "argument": "Lined up against the timeline, 2 item(s) point here: E2 (SQL Server), E3 (SQL Server).",
+      "support": [
+       "E2",
+       "E3"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C2",
+      "agent": "timeline",
+      "position": "CPU saturation on the affected hosts",
+      "argument": "Lined up against the timeline, 2 item(s) point here: E3 (SQL Server), E4 (CloudWatch).",
+      "support": [
+       "E3",
+       "E4"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C3",
+      "agent": "data",
+      "position": "An expensive or long-running query is consuming database resources",
+      "argument": "Working up from the data tier, 2 item(s) point here: E2 (SQL Server), E3 (SQL Server).",
+      "support": [
+       "E2",
+       "E3"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C4",
+      "agent": "data",
+      "position": "CPU saturation on the affected hosts",
+      "argument": "Working up from the data tier, 2 item(s) point here: E3 (SQL Server), E4 (CloudWatch).",
+      "support": [
+       "E3",
+       "E4"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C5",
+      "agent": "skeptic",
+      "position": "CPU saturation on the affected hosts",
+      "argument": "Setting the obvious answer aside, 2 item(s) point here: E3 (SQL Server), E4 (CloudWatch).",
+      "support": [
+       "E3",
+       "E4"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     }
+    ],
+    "challenges": [
+     {
+      "id": "X1",
+      "by": "skeptic",
+      "target": "C1",
+      "kind": "alternative",
+      "argument": "A different explanation also accounts for E4, which this claim leaves unexplained.",
+      "cites": [
+       "E4"
+      ],
+      "unverified": [],
+      "ruling": "overruled"
+     },
+     {
+      "id": "X2",
+      "by": "skeptic",
+      "target": "C3",
+      "kind": "alternative",
+      "argument": "A different explanation also accounts for E4, which this claim leaves unexplained.",
+      "cites": [
+       "E4"
+      ],
+      "unverified": [],
+      "ruling": "overruled"
+     }
+    ],
+    "defenses": [
+     {
+      "id": "D1",
+      "challenge": "X1",
+      "by": "timeline",
+      "stance": "rebut",
+      "argument": "The alternative does not account for E2, E3.",
+      "cites": [
+       "E2",
+       "E3"
+      ],
+      "unverified": [],
+      "revised_position": null
+     },
+     {
+      "id": "D2",
+      "challenge": "X2",
+      "by": "data",
+      "stance": "rebut",
+      "argument": "The alternative does not account for E2, E3.",
+      "cites": [
+       "E2",
+       "E3"
+      ],
+      "unverified": [],
+      "revised_position": null
+     }
+    ],
+    "verdict": {
+     "status": "contested",
+     "leading": [
+      "CPU saturation on the affected hosts",
+      "An expensive or long-running query is consuming database resources"
+     ],
+     "margin": 0.5,
+     "positions": [
+      {
+       "label": "CPU saturation on the affected hosts",
+       "claims": [
+        "C2",
+        "C4",
+        "C5"
+       ],
+       "agents": [
+        "data",
+        "skeptic",
+        "timeline"
+       ],
+       "support": [
+        "E3",
+        "E4"
+       ],
+       "sustained": 0,
+       "narrowed": 0,
+       "score": 3.0
+      },
+      {
+       "label": "An expensive or long-running query is consuming database resources",
+       "claims": [
+        "C1",
+        "C3"
+       ],
+       "agents": [
+        "data",
+        "timeline"
+       ],
+       "support": [
+        "E2",
+        "E3"
+       ],
+       "sustained": 0,
+       "narrowed": 0,
+       "score": 2.5
+      }
+     ],
+     "dissent": [],
+     "ruled_out": [],
+     "missing_evidence": [
+      "The top queries by duration and CPU for the window",
+      "CPU by process for the affected hosts"
+     ],
+     "integrity": {
+      "unverified_citations": 0,
+      "unverified_by_agent": {},
+      "rejected_claims": 0,
+      "void_challenges": 0,
+      "unanswered_challenges": 0
+     },
+     "summary": "Contested. \"CPU saturation on the affected hosts\" and \"An expensive or long-running query is consuming database resources\" both survived and the evidence does not separate them. An engineer should break the tie."
+    },
+    "calls": 8
+   }
+  },
+  {
+   "id": "LAB-102",
+   "title": "Nightly orders load ran into business hours",
+   "severity": "high",
+   "weighing": {
+    "id": "W-LAB-102",
+    "case": {
+     "id": "LAB-102",
+     "question": "What is causing this incident on demo-orders: Nightly orders load ran into business hours?",
+     "evidence": [
+      {
+       "id": "E1",
+       "source": "report",
+       "text": "The overnight orders load was still running at 8:40 a.m. Order lookups are timing out.",
+       "status": null,
+       "kind": "note"
+      },
+      {
+       "id": "E2",
+       "source": "SQL Server",
+       "text": "demo_orders blocked_sessions = 14",
+       "status": "critical",
+       "kind": "signal"
+      },
+      {
+       "id": "E3",
+       "source": "SQL Server",
+       "text": "spid-demo-88 head_blocker_wait = 420 s",
+       "status": "critical",
+       "kind": "signal"
+      },
+      {
+       "id": "E4",
+       "source": "SSIS",
+       "text": "orders_nightly_load etl_job_duration = 312 min",
+       "status": "warning",
+       "kind": "signal"
+      },
+      {
+       "id": "E5",
+       "source": "SQL Server",
+       "text": "demo-sql-01 page_life_expectancy = 140 s",
+       "status": "warning",
+       "kind": "signal"
+      },
+      {
+       "id": "E6",
+       "source": "CloudWatch",
+       "text": "demo-sql-01 cpu_utilization = 44 %",
+       "status": "healthy",
+       "kind": "signal"
+      },
+      {
+       "id": "E7",
+       "source": "change",
+       "text": "orders_nightly_load schedule change: moved from 1:00 a.m. to 3:00 a.m. on Dec 5",
+       "status": null,
+       "kind": "change"
+      }
+     ],
+     "candidates": [
+      "Lock contention from a long-running or uncommitted transaction",
+      "Memory pressure evicting the buffer pool",
+      "A batch or ETL job overlapping peak traffic",
+      "A recent change introduced a regression"
+     ],
+     "title": "Nightly orders load ran into business hours",
+     "meta": {
+      "app": "demo-orders",
+      "severity": "high",
+      "from": "shiru"
+     }
+    },
+    "agents": [
+     {
+      "name": "timeline",
+      "instruction": "Start from what changed: releases, configuration, schedules and maintenance. Line each one up against when the problem began."
+     },
+     {
+      "name": "data",
+      "instruction": "Start from the data tier and the hosts: waits, locks, queries, CPU, memory and storage. Follow the measurements, not the story."
+     },
+     {
+      "name": "skeptic",
+      "instruction": "Assume the obvious answer is wrong. Look for the explanation the others will miss, and for healthy readings that rule causes out."
+     }
+    ],
+    "provider": "mock",
+    "claims": [
+     {
+      "id": "C1",
+      "agent": "timeline",
+      "position": "A batch or ETL job overlapping peak traffic",
+      "argument": "Lined up against the timeline, 3 item(s) point here: E1 (report), E4 (SSIS), E7 (change).",
+      "support": [
+       "E1",
+       "E4",
+       "E7"
+      ],
+      "confidence": 0.75,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C2",
+      "agent": "data",
+      "position": "A batch or ETL job overlapping peak traffic",
+      "argument": "Working up from the data tier, 3 item(s) point here: E1 (report), E4 (SSIS), E7 (change).",
+      "support": [
+       "E1",
+       "E4",
+       "E7"
+      ],
+      "confidence": 0.75,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C3",
+      "agent": "data",
+      "position": "Lock contention from a long-running or uncommitted transaction",
+      "argument": "Working up from the data tier, 2 item(s) point here: E2 (SQL Server), E3 (SQL Server).",
+      "support": [
+       "E2",
+       "E3"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C4",
+      "agent": "skeptic",
+      "position": "Lock contention from a long-running or uncommitted transaction",
+      "argument": "Setting the obvious answer aside, 2 item(s) point here: E2 (SQL Server), E3 (SQL Server).",
+      "support": [
+       "E2",
+       "E3"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     }
+    ],
+    "challenges": [
+     {
+      "id": "X1",
+      "by": "timeline",
+      "target": "C3",
+      "kind": "alternative",
+      "argument": "A different explanation also accounts for E1, E4, which this claim leaves unexplained.",
+      "cites": [
+       "E1",
+       "E4"
+      ],
+      "unverified": [],
+      "ruling": "overruled"
+     },
+     {
+      "id": "X2",
+      "by": "timeline",
+      "target": "C4",
+      "kind": "alternative",
+      "argument": "A different explanation also accounts for E1, E4, which this claim leaves unexplained.",
+      "cites": [
+       "E1",
+       "E4"
+      ],
+      "unverified": [],
+      "ruling": "overruled"
+     }
+    ],
+    "defenses": [
+     {
+      "id": "D1",
+      "challenge": "X1",
+      "by": "data",
+      "stance": "rebut",
+      "argument": "The alternative does not account for E2, E3.",
+      "cites": [
+       "E2",
+       "E3"
+      ],
+      "unverified": [],
+      "revised_position": null
+     },
+     {
+      "id": "D2",
+      "challenge": "X2",
+      "by": "skeptic",
+      "stance": "rebut",
+      "argument": "The alternative does not account for E2, E3.",
+      "cites": [
+       "E2",
+       "E3"
+      ],
+      "unverified": [],
+      "revised_position": null
+     }
+    ],
+    "verdict": {
+     "status": "supported",
+     "leading": [
+      "A batch or ETL job overlapping peak traffic"
+     ],
+     "margin": 1.0,
+     "positions": [
+      {
+       "label": "A batch or ETL job overlapping peak traffic",
+       "claims": [
+        "C1",
+        "C2"
+       ],
+       "agents": [
+        "data",
+        "timeline"
+       ],
+       "support": [
+        "E1",
+        "E4",
+        "E7"
+       ],
+       "sustained": 0,
+       "narrowed": 0,
+       "score": 3.5
+      },
+      {
+       "label": "Lock contention from a long-running or uncommitted transaction",
+       "claims": [
+        "C3",
+        "C4"
+       ],
+       "agents": [
+        "data",
+        "skeptic"
+       ],
+       "support": [
+        "E2",
+        "E3"
+       ],
+       "sustained": 0,
+       "narrowed": 0,
+       "score": 2.5
+      }
+     ],
+     "dissent": [
+      "Lock contention from a long-running or uncommitted transaction"
+     ],
+     "ruled_out": [],
+     "missing_evidence": [
+      "The job's run history: normal start time and duration",
+      "The head blocker's session and the statement it is running"
+     ],
+     "integrity": {
+      "unverified_citations": 0,
+      "unverified_by_agent": {},
+      "rejected_claims": 0,
+      "void_challenges": 0,
+      "unanswered_challenges": 0
+     },
+     "summary": "Supported: \"A batch or ETL job overlapping peak traffic\" survived cross-examination with 3 evidence item(s) behind it. This is a recommendation, not a decision."
+    },
+    "calls": 8
+   }
+  },
+  {
+   "id": "LAB-103",
+   "title": "Payment errors spike after an afternoon release",
+   "severity": "critical",
+   "weighing": {
+    "id": "W-LAB-103",
+    "case": {
+     "id": "LAB-103",
+     "question": "What is causing this incident on demo-payments: Payment errors spike after an afternoon release?",
+     "evidence": [
+      {
+       "id": "E1",
+       "source": "report",
+       "text": "Card payments started failing around 2:45 p.m. The database looks quiet.",
+       "status": null,
+       "kind": "note"
+      },
+      {
+       "id": "E2",
+       "source": "Dynatrace",
+       "text": "payments-api error_rate = 6.2 %",
+       "status": "critical",
+       "kind": "signal"
+      },
+      {
+       "id": "E3",
+       "source": "Dynatrace",
+       "text": "payments-api response_p95 = 1900 ms",
+       "status": "critical",
+       "kind": "signal"
+      },
+      {
+       "id": "E4",
+       "source": "SQL Server",
+       "text": "demo_payments blocked_sessions = 0",
+       "status": "healthy",
+       "kind": "signal"
+      },
+      {
+       "id": "E5",
+       "source": "CloudWatch",
+       "text": "payments-node-2 cpu_utilization = 38 %",
+       "status": "healthy",
+       "kind": "signal"
+      },
+      {
+       "id": "E6",
+       "source": "TLS",
+       "text": "payments-gateway certificate_days_remaining = 6 days",
+       "status": "critical",
+       "kind": "signal"
+      },
+      {
+       "id": "E7",
+       "source": "change",
+       "text": "payments-api release 4.12.0 deployed at 2:40 p.m.",
+       "status": null,
+       "kind": "change"
+      },
+      {
+       "id": "E8",
+       "source": "maintenance",
+       "text": "CDN provider maintenance, 2:00 to 4:00 p.m.",
+       "status": null,
+       "kind": "maintenance"
+      }
+     ],
+     "candidates": [
+      "Expected impact from scheduled maintenance",
+      "A recent change introduced a regression"
+     ],
+     "title": "Payment errors spike after an afternoon release",
+     "meta": {
+      "app": "demo-payments",
+      "severity": "critical",
+      "from": "shiru"
+     }
+    },
+    "agents": [
+     {
+      "name": "timeline",
+      "instruction": "Start from what changed: releases, configuration, schedules and maintenance. Line each one up against when the problem began."
+     },
+     {
+      "name": "data",
+      "instruction": "Start from the data tier and the hosts: waits, locks, queries, CPU, memory and storage. Follow the measurements, not the story."
+     },
+     {
+      "name": "skeptic",
+      "instruction": "Assume the obvious answer is wrong. Look for the explanation the others will miss, and for healthy readings that rule causes out."
+     }
+    ],
+    "provider": "mock",
+    "claims": [
+     {
+      "id": "C1",
+      "agent": "timeline",
+      "position": "A recent change introduced a regression",
+      "argument": "Lined up against the timeline, 2 item(s) point here: E7 (change), E1 (report). E7 landed 5 minute(s) before the problem began (E1).",
+      "support": [
+       "E7",
+       "E1"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C2",
+      "agent": "data",
+      "position": "A recent change introduced a regression",
+      "argument": "Working up from the data tier, 2 item(s) point here: E7 (change), E1 (report). The data tier and hosts read healthy (E4, E5), so the cause sits above them.",
+      "support": [
+       "E7",
+       "E1"
+      ],
+      "confidence": 0.6,
+      "status": "standing",
+      "revised_position": null,
+      "unverified": []
+     },
+     {
+      "id": "C3",
+      "agent": "skeptic",
+      "position": "Expected impact from scheduled maintenance",
+      "argument": "Setting the obvious answer aside, 1 item(s) point here: E8 (maintenance).",
+      "support": [
+       "E8"
+      ],
+      "confidence": 0.45,
+      "status": "standing",
+      "revised_position": "Contributing factor, not yet shown to be the cause: Expected impact from scheduled maintenance",
+      "unverified": []
+     }
+    ],
+    "challenges": [
+     {
+      "id": "X1",
+      "by": "timeline",
+      "target": "C3",
+      "kind": "alternative",
+      "argument": "A different explanation also accounts for E7, E1, which this claim leaves unexplained.",
+      "cites": [
+       "E7",
+       "E1"
+      ],
+      "unverified": [],
+      "ruling": "narrowed"
+     },
+     {
+      "id": "X2",
+      "by": "data",
+      "target": "C3",
+      "kind": "alternative",
+      "argument": "A different explanation also accounts for E7, E1, which this claim leaves unexplained.",
+      "cites": [
+       "E7",
+       "E1"
+      ],
+      "unverified": [],
+      "ruling": "narrowed"
+     }
+    ],
+    "defenses": [
+     {
+      "id": "D1",
+      "challenge": "X1",
+      "by": "skeptic",
+      "stance": "revise",
+      "argument": "Fair. The evidence supports a narrower claim.",
+      "cites": [
+       "E8"
+      ],
+      "unverified": [],
+      "revised_position": "Contributing factor, not yet shown to be the cause: Expected impact from scheduled maintenance"
+     },
+     {
+      "id": "D2",
+      "challenge": "X2",
+      "by": "skeptic",
+      "stance": "revise",
+      "argument": "Fair. The evidence supports a narrower claim.",
+      "cites": [
+       "E8"
+      ],
+      "unverified": [],
+      "revised_position": "Contributing factor, not yet shown to be the cause: Expected impact from scheduled maintenance"
+     }
+    ],
+    "verdict": {
+     "status": "supported",
+     "leading": [
+      "A recent change introduced a regression"
+     ],
+     "margin": 2.5,
+     "positions": [
+      {
+       "label": "A recent change introduced a regression",
+       "claims": [
+        "C1",
+        "C2"
+       ],
+       "agents": [
+        "data",
+        "timeline"
+       ],
+       "support": [
+        "E7",
+        "E1"
+       ],
+       "sustained": 0,
+       "narrowed": 0,
+       "score": 2.5
+      },
+      {
+       "label": "Expected impact from scheduled maintenance",
+       "claims": [
+        "C3"
+       ],
+       "agents": [
+        "skeptic"
+       ],
+       "support": [
+        "E8"
+       ],
+       "sustained": 0,
+       "narrowed": 2,
+       "score": 0.0
+      }
+     ],
+     "dissent": [],
+     "ruled_out": [
+      {
+       "position": "Expected impact from scheduled maintenance",
+       "claims": [
+        "C3"
+       ],
+       "reason": "challenges outweighed its evidence",
+       "evidence": []
+      }
+     ],
+     "missing_evidence": [
+      "A before-and-after comparison of the affected endpoint around the change time",
+      "The maintenance owner's plan and expected end time"
+     ],
+     "integrity": {
+      "unverified_citations": 0,
+      "unverified_by_agent": {},
+      "rejected_claims": 0,
+      "void_challenges": 0,
+      "unanswered_challenges": 0
+     },
+     "summary": "Supported: \"A recent change introduced a regression\" survived cross-examination with 2 evidence item(s) behind it. This is a recommendation, not a decision."
+    },
+    "calls": 7
+   }
+  }
+ ]
+}

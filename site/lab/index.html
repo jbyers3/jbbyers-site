@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The lab | JB Byers</title>
-<meta name="description" content="Miru and Shiru, running: live synthetic readings from Miru on AWS, and a hands-on Shiru incident walkthrough.">
+<meta name="description" content="Miru, Shiru and Hakaru, running: live synthetic readings from Miru on AWS, a hands-on Shiru incident walkthrough, and Hakaru weighing Shiru's explanations.">
 <meta name="theme-color" content="#020812">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23020812'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%232EE6FF' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%232EE6FF' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -139,6 +139,42 @@ h1{font-family:var(--display);font-size:clamp(2.4rem,7vw,4.6rem);letter-spacing:
 .record dd{margin:0;overflow-wrap:anywhere}
 .linkbtn{background:none;border:0;color:var(--cyan);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0}
 
+/* hakaru */
+.ev{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:.8rem;line-height:1.5}
+.ev li{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:6px;padding:7px 0;border-bottom:1px solid rgba(46,230,255,.08);overflow-wrap:anywhere}
+.ev li.calm{color:var(--steel)}
+.ev .eid{color:var(--steel)}
+.ev li.used .eid{color:var(--cyan);text-shadow:0 0 8px rgba(46,230,255,.6)}
+.ev .why{grid-column:2;font-family:var(--body);font-size:.8rem;color:var(--steel)}
+.ev li.used .why{color:var(--cyan)}
+.verdict{border:1px solid var(--cyan);padding:14px 16px;background:rgba(46,230,255,.05)}
+.verdict.v-contested{border-color:var(--orange);background:rgba(255,154,46,.05)}
+.verdict.v-insufficient{border-color:var(--steel);background:rgba(134,169,186,.06)}
+.verdict b{display:block;font-family:var(--display);font-weight:400;font-size:.95rem;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin-bottom:4px}
+.verdict.v-contested b{color:var(--orange)}
+.verdict.v-insufficient b{color:var(--ice)}
+.verdict p{margin:0}
+.rounds{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rounds>li{border:1px solid var(--cyan-faint);background:rgba(4,19,32,.6);padding:10px 14px}
+.rounds .who{display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;font-family:var(--mono);font-size:.78rem;color:var(--steel);margin-bottom:3px}
+.rounds .who b{color:var(--cyan);font-weight:400}
+.rounds .pos{font-weight:500}
+.rounds .arg{color:var(--steel);font-size:.9rem;margin:4px 0 0}
+.rounds>li.out{opacity:.6}
+.rounds>li.out .pos{text-decoration:line-through;text-decoration-color:var(--hot)}
+.rounds .empty{color:var(--steel);font-size:.92rem}
+.cites{display:inline-flex;gap:5px;flex-wrap:wrap}
+.cites span{font-family:var(--mono);font-size:.74rem;border:1px solid var(--cyan-faint);padding:0 6px;color:var(--cyan)}
+.ruling{margin-left:auto;font-family:var(--body);font-size:.78rem;border:1px solid currentColor;padding:0 8px;white-space:nowrap}
+.r-overruled{color:var(--ok)}.r-sustained{color:var(--hot)}.r-narrowed{color:var(--orange)}.r-void{color:var(--steel)}
+.scores{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.scores .row{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.scores .row b{font-family:var(--mono);font-weight:400;color:var(--ice)}
+.scores .bar{height:6px;background:rgba(46,230,255,.1);margin:6px 0 4px}
+.scores .bar i{display:block;height:100%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+.scores small{color:var(--steel);font-size:.84rem}
+.outs{margin:0;padding-left:18px;color:var(--steel);font-size:.92rem}
+
 /* wiring */
 .wire svg{width:100%;height:auto;display:block}
 .wire text{font-family:var(--body);font-size:13px;fill:var(--ice)}
@@ -193,7 +229,7 @@ h1{font-family:var(--display);font-size:clamp(2.4rem,7vw,4.6rem);letter-spacing:
     <div class="wrap">
       <h1>The lab</h1>
       <p class="jp" lang="ja">実験室</p>
-      <p class="lede">Miru and Shiru, running. <strong>Miru reads synthetic systems on AWS every five minutes, and you can work an incident with Shiru yourself.</strong> Nothing on this page touches a real system or calls an AI service.</p>
+      <p class="lede">Miru, Shiru and Hakaru, running. <strong>Miru reads synthetic systems on AWS every five minutes, you can work an incident with Shiru yourself, and you can watch Hakaru put Shiru's explanations on trial.</strong> Nothing on this page touches a real system or calls an AI service.</p>
     </div>
   </section>
 
@@ -218,6 +254,14 @@ h1{font-family:var(--display);font-size:clamp(2.4rem,7vw,4.6rem);letter-spacing:
     <div class="picker" id="picker" role="group" aria-label="Choose an incident"></div>
     <div class="frame"><div class="frame-in" id="case"><p class="hint">Choose an incident above to start.</p></div></div>
     <p class="note">These analyses come from Shiru's built-in offline model, worked out ahead of time on synthetic incidents. With one setting, Shiru uses Claude instead, running on your own machine under your own AWS identity.</p>
+  </section>
+
+  <section class="section wrap" id="hakaru" aria-labelledby="hakaru-h">
+    <div class="head"><h2 id="hakaru-h">Weigh it</h2></div>
+    <p class="sub">The same incidents, put to Hakaru. Three AI investigators start from Shiru's explanations, answer without seeing each other, then challenge each other's claims and defend with evidence. The verdict is arithmetic, not another model's opinion, and the disagreement stays on the record.</p>
+    <div class="picker" id="hpicker" role="group" aria-label="Choose an incident to weigh"></div>
+    <div class="frame"><div class="frame-in" id="weigh"><p class="hint">Choose an incident above to see it weighed.</p></div></div>
+    <p class="note">Worked out ahead of time by Hakaru's built-in offline investigators, on Shiru's analyses of these synthetic incidents. With one setting, the investigators are Claude on Amazon Bedrock instead.</p>
   </section>
 
   <section class="section wrap wire" id="wiring" aria-labelledby="wiring-h">
@@ -258,7 +302,7 @@ h1{font-family:var(--display);font-size:clamp(2.4rem,7vw,4.6rem);letter-spacing:
         <li><b>The public sees a safe copy.</b><span>The snapshot holds only whitelisted fields, and Miru refuses to publish one outside demo mode, in code and in the template.</span></li>
         <li><b>No AI from the open web.</b><span>This page never calls a model, so nobody can run up a bill or try to trick one. Real analyses run where the engineer is signed in.</span></li>
       </ul>
-      <p class="repos"><a href="https://github.com/jbyers3/miru">Miru on GitHub</a><a href="https://github.com/jbyers3/shiru">Shiru on GitHub</a></p>
+      <p class="repos"><a href="https://github.com/jbyers3/miru">Miru on GitHub</a><a href="https://github.com/jbyers3/shiru">Shiru on GitHub</a><a href="https://github.com/jbyers3/hakaru">Hakaru on GitHub</a></p>
     </div></div>
   </section>
 </main>
